@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Review {
+  id         String    @id @default(uuid())
+  driverSlug String
+  name       String    @db.VarChar(40)
+  rating     Int       @db.SmallInt
+  comment    String?   @db.VarChar(300)
+  approved   Boolean   @default(false)
+  rejectedAt DateTime?
+  ipHash     String
+  createdAt  DateTime  @default(now())
+
+  @@index([driverSlug, approved, createdAt])
+  @@index([ipHash, createdAt])
+}

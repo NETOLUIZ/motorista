@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* 60% background · 30% card/border/muted · 10% primary (dourado) */
+:root {
+  color-scheme: dark;
+  --background: #0f0f0f;
+  --foreground: #f5f5f5;
+  --card: #1a1a1a;
+  --border: #2e2e2e;
+  --input: #707070;
+  --muted-foreground: #a3a3a3;
+  --primary: #d4af37;
+  --primary-foreground: #0f0f0f;
+  --destructive: #f87171;
+}
+
+:root.light {
+  color-scheme: light;
+  --background: #fafaf7;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --border: #e7e5e0;
+  --input: #857f78;
+  --muted-foreground: #57534e;
+  --primary: #826514;
+  --primary-foreground: #ffffff;
+  --destructive: #b91c1c;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans text-base leading-relaxed antialiased; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+}
+
+@utility safe-area {
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.enter { animation: enter 250ms ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity 250ms ease-out, transform 250ms ease-out; }
+.reveal[data-visible='true'] { opacity: 1; transform: none; }
+
+/* Brilho que segue o dedo/mouse nos cartões (ver lib/interactions.ts) */
+.spot { position: relative; isolation: isolate; transition: transform 150ms ease-out, border-color 200ms; }
+.spot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--primary) 20%, transparent), transparent 70%);
+  opacity: 0; transition: opacity 300ms;
+}
+.spot[data-lit] { border-color: var(--primary); }
+.spot[data-lit]::before { opacity: 1; }
+
+/* Anel dourado girando em volta da foto */
+.halo { position: relative; isolation: isolate; }
+.halo::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 9999px;
+  background: conic-gradient(var(--primary), transparent 35%, var(--primary) 55%, transparent 85%, var(--primary));
+}
+.halo::after {
+  content: ''; position: absolute; inset: -12px; z-index: -2; border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 45%, transparent), transparent);
+}
+
+.progress { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .halo::before { animation: spin 5s linear infinite; }
+  .halo::after { animation: breathe 3s ease-in-out infinite alternate; }
+
+  /* Reflexo que passa no botão principal */
+  .shine { position: relative; overflow: hidden; }
+  .shine::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.5) 50%, transparent 65%);
+    transform: translateX(-100%); animation: shine 3.5s 1s ease-in-out infinite;
+  }
+
+  /* Luz dourada passa uma vez pelo nome */
+  .gold-sweep {
+    background: linear-gradient(100deg, var(--foreground) 40%, var(--primary) 50%, var(--foreground) 60%) 100% 0 / 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .gold-sweep.enter { animation: enter 250ms ease-out 60ms both, sweep 1.6s ease-in-out 500ms both; }
+
+  /* Itens entram em cascata quando a seção aparece */
+  .stagger > * {
+    transition: opacity 400ms ease-out calc(var(--n, 0) * 90ms), translate 400ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n, 0) * 90ms), transform 150ms ease-out;
+  }
+  .stagger > :nth-child(5n + 2) { --n: 1; }
+  .stagger > :nth-child(5n + 3) { --n: 2; }
+  .stagger > :nth-child(5n + 4) { --n: 3; }
+  .stagger > :nth-child(5n) { --n: 4; }
+  .reveal[data-visible='false'] .stagger > * { opacity: 0; translate: 0 32px; }
+
+  .bar { transition: scale 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms; }
+  .reveal[data-visible='false'] .bar { scale: 0 1; }
+
+  .pop { animation: pop 300ms ease-out both; }
+
+  /* Barra de progresso da rolagem, sem JavaScript (onde o navegador suporta) */
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block; position: fixed; inset: 0 0 auto; z-index: 50; height: 3px; background: var(--primary);
+      transform-origin: left; animation: progress linear both; animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Tela de boas-vindas */
+.welcome-screen { display: none; cursor: pointer; transition: opacity 350ms ease-in, scale 350ms ease-in; }
+html.welcome .welcome-screen { display: flex; }
+html.welcome { overflow: hidden; }
+.welcome-screen[data-leaving] { opacity: 0; scale: 1.08; pointer-events: none; }
+.w-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 45%, transparent), transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A página só começa a animar depois que a saudação sai */
+  html.welcome .enter { animation-play-state: paused; }
+
+  .w-figure { transform-origin: 50% 100%; animation: arrive 800ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .w-glow { animation: breathe 2s ease-in-out infinite alternate; }
+  .w-bubble { animation: bubble 450ms cubic-bezier(0.2, 1.4, 0.4, 1) 650ms both; }
+  .w-title { animation: enter 400ms ease-out 1000ms both; }
+  .w-enter { animation: enter 400ms ease-out 1300ms both; }
+  .w-spark { animation: spark 900ms ease-out calc(700ms + var(--i) * 20ms) both; }
+}
+
+@keyframes arrive { from { opacity: 0; translate: 0 60%; scale: 0.7; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes bubble { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
+@keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-40px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-190px) scale(0.3); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes breathe { from { opacity: 0.45; } to { opacity: 1; scale: 1.08; } }
+@keyframes shine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes pop { 50% { scale: 1.4; rotate: 12deg; } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Some com a barra de baixo enquanto a pessoa digita */
+body:has(input:not([type='radio']):focus, textarea:focus) .dock { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
