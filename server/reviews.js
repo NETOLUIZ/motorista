@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
-import { adminLimit, requireAdmin as adminAuth } from './admin.js'
+import { adminLimit, hashPassword, requireAdmin as adminAuth } from './admin.js'
 
 const PAGE_SIZE = 5
 const MAX_PER_DAY = 3
@@ -80,7 +80,7 @@ export function reviewRoutes({ prisma, slugs, ipSecret, adminToken }) {
     res.status(201).json({ ok: true })
   })
 
-  const requireAdmin = adminAuth(adminToken)
+  const requireAdmin = adminAuth(adminToken, prisma)
 
   router.get('/admin/reviews', adminLimit, requireAdmin, async (_req, res) => {
     const items = await prisma.review.findMany({
@@ -101,6 +101,15 @@ export function reviewRoutes({ prisma, slugs, ipSecret, adminToken }) {
       data: { approved, rejectedAt: approved ? null : new Date() },
     })
     if (!count) return res.status(404).json({ error: 'Avaliação não encontrada.' })
+    res.json({ ok: true })
+  })
+
+  // Troca a senha de moderação: quem está logado (cabeçalho Authorization) define a nova.
+  router.post('/admin/password', adminLimit, requireAdmin, async (req, res) => {
+    const body = z.object({ password: z.string('Informe a nova senha.').trim().min(12, 'Use ao menos 12 caracteres.').max(128, 'Use até 128 caracteres.') }).safeParse(req.body)
+    if (!body.success) return res.status(400).json({ error: body.error.issues[0].message })
+    const hash = await hashPassword(body.data.password)
+    await prisma.adminPassword.upsert({ where: { id: 1 }, update: { hash }, create: { id: 1, hash } })
     res.json({ ok: true })
   })
 

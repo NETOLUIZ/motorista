@@ -1,4 +1,4 @@
-import { Check, Inbox, LogOut, RefreshCw, X } from 'lucide-react'
+import { Check, Inbox, KeyRound, LogOut, RefreshCw, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { toast, Toaster } from 'sonner'
 import { Stars } from '@/components/stars'
@@ -11,6 +11,7 @@ import type { Review } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 import { BannersAdmin } from './banners-admin'
 import { listPending, moderate, Unauthorized } from './api'
+import { PasswordChange } from './password'
 
 // sessionStorage: a senha some ao fechar a aba (o gerenciador de senhas do celular preenche de novo).
 const KEY = 'moderacao'
@@ -31,7 +32,7 @@ function Login({ error, onSubmit }: { error: string; onSubmit: (token: string) =
           <label htmlFor="password" className="mb-1 block font-medium">Senha de moderação</label>
           <Input id="password" name="password" type="password" autoComplete="current-password" required
             aria-invalid={!!error} aria-describedby="password-help" />
-          <p id="password-help" className="mt-1 text-sm text-muted-foreground">É o ADMIN_TOKEN do servidor.</p>
+          <p id="password-help" className="mt-1 text-sm text-muted-foreground">A senha de moderação (no primeiro acesso, o ADMIN_TOKEN do servidor).</p>
           {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
         </div>
         <Button type="submit" size="lg">Entrar</Button>
@@ -77,11 +78,13 @@ export function Moderation() {
   const [items, setItems] = useState<Review[] | null>(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<'avaliacoes' | 'banners'>('avaliacoes')
+  const [changing, setChanging] = useState(false)
 
   const logout = useCallback((message = '') => {
     store('')
     setToken('')
     setItems(null)
+    setChanging(false)
     setError(message)
   }, [])
 
@@ -121,6 +124,7 @@ export function Moderation() {
           {token && (
             <>
               <Button variant="ghost" size="icon" onClick={() => load(token)} aria-label="Atualizar lista"><RefreshCw aria-hidden /></Button>
+              <Button variant="ghost" size="icon" onClick={() => setChanging((open) => !open)} aria-label="Trocar senha" aria-expanded={changing}><KeyRound aria-hidden /></Button>
               <Button variant="ghost" size="icon" onClick={() => logout()} aria-label="Sair"><LogOut aria-hidden /></Button>
             </>
           )}
@@ -128,6 +132,10 @@ export function Moderation() {
       </header>
 
       {!token && <Login error={error} onSubmit={setToken} />}
+
+      {token && changing && (
+        <PasswordChange token={token} onChanged={(next) => { store(next); setToken(next) }} onUnauthorized={logout} onClose={() => setChanging(false)} />
+      )}
 
       {token && (
         <div role="tablist" aria-label="Seções" className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border p-1">

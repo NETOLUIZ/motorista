@@ -30,3 +30,10 @@ model Banner {
 
   @@index([createdAt])
 }
+
+// Senha de moderação trocada pelo painel (hash scrypt). Linha única; sem ela vale o ADMIN_TOKEN do .env.
+model AdminPassword {
+  id        Int      @id @default(1)
+  hash      String
+  updatedAt DateTime @default(now()) @updatedAt
+}

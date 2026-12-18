@@ -14,7 +14,7 @@ const meta = z.object({
 
 export function bannerRoutes({ prisma, adminToken }) {
   const router = express.Router()
-  const admin = [adminLimit, requireAdmin(adminToken)]
+  const admin = [adminLimit, requireAdmin(adminToken, prisma)]
 
   router.get('/banners', async (_req, res) => {
     const items = await prisma.banner.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true, url: true } })

@@ -86,3 +86,22 @@ test('moderação exige o token e o slug precisa existir', { skip }, async () =>
   assert.equal((await call('/api/admin/reviews/abc', { method: 'PATCH', body: { approved: true }, token: 'errado' })).status, 401)
   assert.equal((await call('/api/reviews/outro')).status, 404)
 })
+
+test('trocar a senha de moderação: a nova vale, a antiga e o .env deixam de valer', { skip }, async () => {
+  await prisma.adminPassword.deleteMany()
+  const novaSenha = 'uma-senha-nova-forte-123'
+  const change = (password, token) => call('/api/admin/password', { method: 'POST', body: { password }, token })
+
+  assert.equal((await change(novaSenha, 'errada')).status, 401)
+  assert.equal((await change('curta', adminToken)).status, 400)
+  assert.equal((await change(novaSenha, adminToken)).status, 200)
+
+  assert.equal((await call('/api/admin/reviews', { token: novaSenha })).status, 200)
+  assert.equal((await call('/api/admin/reviews', { token: adminToken })).status, 401)
+  assert.equal((await call('/api/admin/reviews', { token: 'x' })).status, 401)
+
+  assert.equal((await change('outra-senha-nova-456', novaSenha)).status, 200)
+  assert.equal((await call('/api/admin/reviews', { token: novaSenha })).status, 401)
+  await prisma.adminPassword.deleteMany() // volta a valer o ADMIN_TOKEN do .env
+  assert.equal((await call('/api/admin/reviews', { token: adminToken })).status, 200)
+})

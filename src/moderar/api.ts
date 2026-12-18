@@ -35,3 +35,6 @@ export function addBanner(token: string, file: File, name: string, url: string) 
 
 export const removeBanner = (token: string, id: string) =>
   request(token, `/banners/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+export const changePassword = (token: string, password: string) =>
+  request(token, '/password', { method: 'POST', headers: json, body: JSON.stringify({ password }) })
