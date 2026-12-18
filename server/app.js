@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import compression from 'compression'
 import express from 'express'
 import helmet from 'helmet'
+import { bannerRoutes } from './banners.js'
 import { reviewRoutes } from './reviews.js'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -12,6 +13,7 @@ export function createApp({ prisma, slugs = ['luiz'], ipSecret, adminToken, trus
   app.use(helmet())
   app.use(compression())
 
+  app.use('/api', bannerRoutes({ prisma, adminToken }))
   app.use('/api', express.json({ limit: '4kb' }), reviewRoutes({ prisma, slugs, ipSecret, adminToken }))
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota não encontrada.' }))
 

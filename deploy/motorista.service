@@ -1,0 +1,17 @@
+# /etc/systemd/system/motorista.service
+[Unit]
+Description=Pagina do motorista Luiz (Node)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=motorista
+WorkingDirectory=/opt/motorista
+ExecStart=/usr/bin/node --env-file=/opt/motorista/.env server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

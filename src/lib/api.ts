@@ -31,3 +31,11 @@ export async function postReview(review: NewReview) {
   const body = await res?.json().catch(() => null)
   throw new ApiError(body?.error ?? 'Sem conexão. Tente novamente.', body?.fields)
 }
+
+export type Banner = { id: string; name: string; url: string | null }
+
+export async function getBanners(): Promise<Banner[]> {
+  const res = await fetch('/api/banners')
+  if (!res.ok) throw new Error('Não foi possível carregar os banners.')
+  return (await res.json()).items
+}

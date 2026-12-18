@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Review } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
+import { BannersAdmin } from './banners-admin'
 import { listPending, moderate, Unauthorized } from './api'
 
 // sessionStorage: a senha some ao fechar a aba (o gerenciador de senhas do celular preenche de novo).
@@ -75,6 +76,7 @@ export function Moderation() {
   const [token, setToken] = useState(stored)
   const [items, setItems] = useState<Review[] | null>(null)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState<'avaliacoes' | 'banners'>('avaliacoes')
 
   const logout = useCallback((message = '') => {
     store('')
@@ -127,16 +129,29 @@ export function Moderation() {
 
       {!token && <Login error={error} onSubmit={setToken} />}
 
-      {token && error && (
+      {token && (
+        <div role="tablist" aria-label="Seções" className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border p-1">
+          {([['avaliacoes', 'Avaliações'], ['banners', 'Banners']] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+              className={'min-h-11 cursor-pointer rounded-lg font-semibold transition-colors ' + (tab === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {token && tab === 'banners' && <BannersAdmin token={token} onUnauthorized={logout} />}
+
+      {token && tab === 'avaliacoes' && error && (
         <Card role="alert" className="mt-6 text-center">
           <p className="text-muted-foreground">{error}</p>
           <Button variant="outline" className="mt-2" onClick={() => load(token)}>Tentar de novo</Button>
         </Card>
       )}
 
-      {token && !items && !error && <Skeleton className="mt-6 h-40 w-full rounded-2xl" />}
+      {token && tab === 'avaliacoes' && !items && !error && <Skeleton className="mt-6 h-40 w-full rounded-2xl" />}
 
-      {token && items && (
+      {token && tab === 'avaliacoes' && items && (
         items.length ? (
           <ul className="mt-6 grid grid-cols-1 gap-2">
             {items.map((r) => <li key={r.id}><Pending review={r} onDecide={(approved) => decide(r.id, approved)} /></li>)}

@@ -20,3 +20,13 @@ model Review {
   @@index([driverSlug, approved, createdAt])
   @@index([ipHash, createdAt])
 }
+
+model Banner {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(60)
+  url       String?  @db.VarChar(300)
+  image     Bytes
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

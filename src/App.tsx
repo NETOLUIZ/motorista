@@ -1,5 +1,6 @@
 import { Dock } from '@/components/dock'
 import { About } from '@/components/about'
+import { Banners } from '@/components/banners'
 import { Footer } from '@/components/footer'
 import { Hero } from '@/components/hero'
 import { Reviews } from '@/components/reviews'
@@ -33,6 +34,7 @@ export function App() {
       <main id="conteudo">
         <About />
         <Works />
+        <Banners />
         <Reviews reviews={reviews} />
       </main>
       <Footer />

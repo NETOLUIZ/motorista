@@ -8,17 +8,17 @@ export const perfil = {
   subtitulo: 'Motorista parceiro • Desenvolvedor',
   cidade: 'Fortaleza – CE',
   sobre:
-    'Motorista de app e estudante de programação. Fundador da Korentech, crio sistemas para negócios.',
+    'Sou motorista de aplicativo e estudante de programação. Fundador da Korentech, crio sistemas para negócios.',
 }
 
 export const links = {
-  korenDriver: '', // TODO: seu link de corrida no KorenDriver, ex.: https://SEU-DOMINIO/p/SEU-SLUG
-  whatsappNumero: '', // TODO: só dígitos, com 55 + DDD. Ex.: 5585999999999
+  korenDriver: 'https://driver.korentech.com.br/',
+  whatsappNumero: '5585921450140', // só dígitos, com 55 + DDD
   whatsappMensagem: 'Olá, Luiz! Quero combinar uma corrida particular.',
-  korentech: '', // TODO: site da Korentech
+  korentech: 'https://korentech.com.br',
   temNaArea: 'https://temnaarea.site',
-  catalogoDigital: '', // TODO: link do Catálogo Digital
-  instagramUsuario: '', // TODO: sem o @
+  catalogoDigital: 'https://catalogo.korentech.com.br/',
+  instagramUsuario: 'korentech_dev', // sem o @
 }
 
 export const fotos = {
@@ -27,7 +27,7 @@ export const fotos = {
   saudacao: { src: '/fotos/luiz-aceno-parado.webp', animado: '/fotos/luiz-aceno.webp', alt: 'Caricatura do Luiz acenando e dando as boas-vindas' },
   galeria: [
     { src: '/fotos/luiz-1.webp', alt: 'Caricatura do Luiz de corpo inteiro, com camiseta da Korentech, fazendo sinal de positivo' },
-    { src: '/fotos/luiz-2.webp', alt: 'Espaço reservado para uma foto do Luiz' },
+    { src: '/fotos/luiz-2.webp', alt: 'Luiz sentado diante de um notebook, de camiseta preta da Korentech, em frente ao letreiro da empresa' },
   ],
 }
 

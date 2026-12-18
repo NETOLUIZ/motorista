@@ -1,7 +1,8 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { createHmac } from 'node:crypto'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
+import { adminLimit, requireAdmin as adminAuth } from './admin.js'
 
 const PAGE_SIZE = 5
 const MAX_PER_DAY = 3
@@ -79,15 +80,7 @@ export function reviewRoutes({ prisma, slugs, ipSecret, adminToken }) {
     res.status(201).json({ ok: true })
   })
 
-  const digest = (value) => createHash('sha256').update(value).digest()
-  const adminLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false })
-
-  function requireAdmin(req, res, next) {
-    if (!adminToken || adminToken.length < 32) return res.status(503).json({ error: 'Moderação não configurada.' })
-    const token = (req.get('authorization') ?? '').replace(/^Bearer /, '')
-    if (!timingSafeEqual(digest(token), digest(adminToken))) return res.status(401).json({ error: 'Não autorizado.' })
-    next()
-  }
+  const requireAdmin = adminAuth(adminToken)
 
   router.get('/admin/reviews', adminLimit, requireAdmin, async (_req, res) => {
     const items = await prisma.review.findMany({
